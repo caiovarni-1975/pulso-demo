@@ -1314,7 +1314,7 @@
 function tryLogin(){
   const inp=document.getElementById('loginInput');
   if(inp.value==='demo'){
-    fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demo:'Zona Sport',referrer:document.referrer,url:location.href,language:navigator.language,screen:screen.width+'x'+screen.height})}).catch(()=>{});
+    fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demo:'Zona Sport',evento:'login',referrer:document.referrer,url:location.href,language:navigator.language,screen:screen.width+'x'+screen.height})}).catch(()=>{});
     const ov=document.getElementById('loginOverlay');
     ov.style.animation='loginFadeOut .4s ease forwards';
     setTimeout(()=>{
@@ -2459,9 +2459,15 @@ function initApp(){
 (function(){
   if(!/(?:^|;\s*)zs_ok=1(?:;|$)/.test(document.cookie)) return;
   const go=()=>{
-    if(/(?:^|;\s*)zs_fresh=1(?:;|$)/.test(document.cookie)){
-      document.cookie='zs_fresh=; Path=/; Max-Age=0';
-      fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demo:'Zona Sport',referrer:document.referrer,url:location.href,language:navigator.language,screen:screen.width+'x'+screen.height})}).catch(()=>{});
+    /* Avisar por mail en cada visita real. zs_fresh = login recien hecho;
+       si no, es una revisita (la cookie de auth dura 7 dias). zs_seen throttlea
+       refrescos y pestanas dentro de una ventana corta para no spamear el inbox. */
+    var fresh=/(?:^|;\s*)zs_fresh=1(?:;|$)/.test(document.cookie);
+    var seen=/(?:^|;\s*)zs_seen=1(?:;|$)/.test(document.cookie);
+    if(fresh) document.cookie='zs_fresh=; Path=/; Max-Age=0';
+    if(fresh||!seen){
+      document.cookie='zs_seen=1; Path=/; SameSite=Lax; Max-Age=1800';
+      fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({demo:'Zona Sport',evento:fresh?'login':'revisita',referrer:document.referrer,url:location.href,language:navigator.language,screen:screen.width+'x'+screen.height})}).catch(()=>{});
     }
     const ov=document.getElementById('loginOverlay');
     if(ov) ov.style.display='none';

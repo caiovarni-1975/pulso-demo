@@ -40,8 +40,10 @@ export default async function handler(req, res) {
     return res.status(405).end();
   }
 
-  const { demo, referrer, url, language, screen } = req.body || {};
+  const { demo, referrer, url, language, screen, evento } = req.body || {};
   const demoName = demo || 'AccionIA';
+  const esRevisita = evento === 'revisita';
+  const tipoTxt = esRevisita ? 'Revisita' : 'Login';
 
   const ua = req.headers['user-agent'] || '';
   const { isBot, device, browser, os } = parseUA(ua);
@@ -82,16 +84,17 @@ export default async function handler(req, res) {
     await resend.emails.send({
       from: 'CaiSyng Analytics <noreply@caisyng.com.ar>',
       to: 'hola@caisyng.com.ar',
-      subject: `Login en demo ${demoName} — ${fecha} · ${device}${ubicacion !== 'n/d' ? ' · ' + ubicacion : ''}`,
+      subject: `${tipoTxt} en demo ${demoName} — ${fecha} · ${device}${ubicacion !== 'n/d' ? ' · ' + ubicacion : ''}`,
       html: `
         <div style="font-family:Inter,system-ui,sans-serif;max-width:480px;margin:0 auto">
           <div style="background:#1A2E44;color:#fff;padding:20px 24px;border-radius:8px 8px 0 0">
-            <p style="margin:0;font-size:11px;letter-spacing:.1em;color:#7C9E87">CAISYNG · LOGIN EN DEMO</p>
-            <p style="margin:6px 0 0;font-size:20px;font-weight:700">Alguien ingresó a la demo ${esc(demoName)}</p>
+            <p style="margin:0;font-size:11px;letter-spacing:.1em;color:#7C9E87">CAISYNG · ${esRevisita ? 'REVISITA A DEMO' : 'LOGIN EN DEMO'}</p>
+            <p style="margin:6px 0 0;font-size:20px;font-weight:700">${esRevisita ? 'Alguien volvió a abrir' : 'Alguien ingresó a'} la demo ${esc(demoName)}</p>
           </div>
           <div style="background:#fff;border:1px solid #e5e5e5;border-top:none;padding:20px 24px;border-radius:0 0 8px 8px">
             <table style="border-collapse:collapse;width:100%">
               ${row('Demo', esc(demoName))}
+              ${row('Evento', esRevisita ? 'Revisita (ya había ingresado antes)' : 'Login nuevo')}
               ${row('Fecha y hora', fecha)}
               ${row('Ubicación', ubicacion)}
               ${row('Red / IP', ip)}
